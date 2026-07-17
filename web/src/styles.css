@@ -1,0 +1,321 @@
+/* Minimal placeholder styling — replace once visual design is decided. */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #14151a;
+  color: #f5f5f5;
+}
+
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.page form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.page label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.page input {
+  padding: 0.5rem;
+  font-size: 1rem;
+  border-radius: 4px;
+  border: 1px solid #444;
+  background: #1f2028;
+  color: inherit;
+}
+
+.page button {
+  padding: 0.6rem;
+  font-size: 1rem;
+  border-radius: 4px;
+  border: none;
+  background: #5865f2;
+  color: white;
+  cursor: pointer;
+}
+
+.error {
+  color: #e74c3c;
+}
+
+.status {
+  opacity: 0.6;
+  font-size: 0.85rem;
+}
+
+.app-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.app-banner-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.app-banner-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.host-dashboard {
+  max-width: 640px;
+}
+
+.pin-banner {
+  text-align: center;
+  background: #1f2028;
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.pin-banner .pin {
+  font-size: 2.5rem;
+  font-weight: bold;
+  letter-spacing: 0.2em;
+  margin: 0.25rem 0;
+}
+
+.join-url {
+  opacity: 0.7;
+  font-size: 0.85rem;
+  word-break: break-all;
+}
+
+.bank-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bank-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1f2028;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+}
+
+.bank-list li.status {
+  justify-content: flex-start;
+  opacity: 0.6;
+}
+
+.quiz-form {
+  gap: 1rem !important;
+}
+
+.question-fieldset {
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.question-fieldset legend {
+  padding: 0 0.4rem;
+  opacity: 0.7;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  height: 60vh;
+}
+
+.option-button {
+  border: 3px solid transparent;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  padding: 0.75rem;
+  text-align: center;
+  word-break: break-word;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.option-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.option-button.selected {
+  border-color: white;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.4);
+}
+
+.result-banner {
+  text-align: center;
+  padding: 1rem;
+}
+
+.question-text {
+  font-size: 1.2rem;
+  font-weight: 600;
+  text-align: center;
+  margin: 0.5rem 0 1rem;
+}
+
+/* Big-screen presenter view: wider and bigger than the phone-sized forms,
+   since this is meant to be read from across a room. */
+.present {
+  max-width: 900px;
+  text-align: center;
+}
+
+.present-pin {
+  font-size: 4rem;
+  font-weight: bold;
+  letter-spacing: 0.2em;
+  margin: 0.5rem 0;
+}
+
+.present .question-text {
+  font-size: 1.8rem;
+}
+
+.present .options-grid {
+  height: 40vh;
+}
+
+.present .option-button {
+  font-size: 1.4rem;
+}
+
+.present-status {
+  margin-top: 2rem;
+}
+
+/* Avatar + color-coded roster rows (Lobby, HostDashboard, Present, Play) */
+.avatar-small {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #14151a;
+  flex-shrink: 0;
+}
+
+.roster-list li {
+  gap: 0.6rem;
+}
+
+.present .avatar-small {
+  width: 48px;
+  height: 48px;
+}
+
+.your-standing {
+  font-weight: 600;
+  margin: 0.5rem 0;
+}
+
+/* Color + avatar picker (Register, Join) */
+.picker-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.picker-label {
+  font-size: 0.9rem;
+  opacity: 0.8;
+  margin: 0;
+}
+
+.color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.color-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.color-swatch.selected {
+  border-color: white;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.4);
+}
+
+.avatar-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.avatar-option {
+  background: #1f2028;
+  border: 3px solid transparent;
+  border-radius: 8px;
+  padding: 0.25rem;
+  cursor: pointer;
+}
+
+.avatar-option img {
+  width: 48px;
+  height: 48px;
+  display: block;
+}
+
+.avatar-option.selected {
+  border-color: #5865f2;
+}
+
+.checkbox-label {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.5rem !important;
+}
+
+.checkbox-label input {
+  width: auto;
+  padding: 0;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #5865f2;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+.admin-panel select {
+  padding: 0.4rem;
+  border-radius: 4px;
+  background: #1f2028;
+  color: inherit;
+  border: 1px solid #444;
+}
