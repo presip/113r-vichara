@@ -234,6 +234,68 @@ body {
   margin: 0.5rem 0;
 }
 
+/* Present.tsx leaderboard: rows are FLIP-animated (transform) via JS on
+   reorder; these classes cover the fade-out for a row that drops out of the
+   top 5, and the badges/pop for rank/score movement. */
+.leaderboard-row {
+  transition: opacity 500ms ease, transform 500ms ease;
+}
+
+.leaderboard-row-leaving {
+  opacity: 0;
+  transform: translateX(-16px);
+}
+
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  margin-left: 0.5rem;
+  border-radius: 999px;
+}
+
+.rank-badge.rank-up {
+  color: #2ecc71;
+  background: rgba(46, 204, 113, 0.15);
+}
+
+.rank-badge.rank-down {
+  color: #e74c3c;
+  background: rgba(231, 76, 60, 0.15);
+}
+
+.rank-badge.rank-new {
+  color: #f1c40f;
+  background: rgba(241, 196, 15, 0.15);
+}
+
+@keyframes score-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.score-delta {
+  display: inline-block;
+  margin-left: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #2ecc71;
+  animation: score-pop 500ms ease;
+}
+
 /* Color + avatar picker (Register, Join) */
 .picker-section {
   display: flex;

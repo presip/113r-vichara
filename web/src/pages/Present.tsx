@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, GameOut } from "../lib/api";
 import { connectToGame, ServerMessage } from "../lib/ws";
@@ -34,6 +34,18 @@ interface LeaderboardEntry {
   avatar_seed: string;
 }
 
+// A leaderboard row plus what changed since the previous broadcast, so the
+// big-screen view can animate rank movement/score gains/drop-outs instead of
+// just replacing the list in place each time. `leaving` rows are ones that
+// fell out of the server's top-5 payload — kept around briefly to animate
+// them out rather than vanishing instantly.
+interface LeaderboardRow extends LeaderboardEntry {
+  rank: number;
+  scoreDelta?: number;
+  rankStatus: "new" | "up" | "down" | "same";
+  leaving?: boolean;
+}
+
 const OPTION_COLORS = ["#e74c3c", "#3498db", "#f1c40f", "#2ecc71"];
 
 /**
@@ -64,11 +76,61 @@ export default function Present() {
   const [roster, setRoster] = useState<RosterPlayer[]>([]);
   const [question, setQuestion] = useState<QuestionPayload | null>(null);
   const [reveal, setReveal] = useState<RevealPayload | null>(null);
-  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [leaderboardRows, setLeaderboardRows] = useState<LeaderboardRow[]>([]);
   const [finalStandings, setFinalStandings] = useState<LeaderboardEntry[]>([]);
   const [shareBase, setShareBase] = useState(window.location.origin);
 
+  // Row DOM nodes keyed by nickname (a stable identity across broadcasts,
+  // same as elsewhere in this app) + each row's last measured screen
+  // position — used to FLIP-animate reordering when ranks shift between
+  // leaderboard broadcasts, rather than just snapping to the new order.
+  const rowRefs = useRef(new Map<string, HTMLLIElement>());
+  const rowPositions = useRef(new Map<string, number>());
+
   const gameId = gameIdParam ? Number(gameIdParam) : undefined;
+
+  // Diffs a new leaderboard broadcast against the currently-displayed rows
+  // to compute rank/score movement, and marks anyone who fell out of the
+  // top 5 as "leaving" (kept on screen briefly, faded out) rather than
+  // dropping them immediately.
+  function applyLeaderboardUpdate(entries: LeaderboardEntry[]) {
+    setLeaderboardRows((prevRows) => {
+      const isFirstLeaderboard = prevRows.length === 0;
+      const prevByNickname = new Map(
+        prevRows.filter((r) => !r.leaving).map((r) => [r.nickname, r]),
+      );
+
+      const nextRows: LeaderboardRow[] = entries.map((entry, index) => {
+        const rank = index + 1;
+        if (isFirstLeaderboard) {
+          return { ...entry, rank, rankStatus: "same" };
+        }
+        const prev = prevByNickname.get(entry.nickname);
+        if (!prev) {
+          return { ...entry, rank, rankStatus: "new" };
+        }
+        const scoreDelta = entry.score - prev.score;
+        const rankStatus: LeaderboardRow["rankStatus"] =
+          prev.rank > rank ? "up" : prev.rank < rank ? "down" : "same";
+        return { ...entry, rank, scoreDelta: scoreDelta > 0 ? scoreDelta : undefined, rankStatus };
+      });
+
+      const nextNicknames = new Set(nextRows.map((r) => r.nickname));
+      const droppedRows: LeaderboardRow[] = [...prevByNickname.values()]
+        .filter((r) => !nextNicknames.has(r.nickname))
+        .map((r) => ({ ...r, leaving: true }));
+
+      if (droppedRows.length > 0) {
+        // Purge the "ghost" dropped-out rows once their fade-out animation
+        // has had time to finish, instead of leaving them in state forever.
+        setTimeout(() => {
+          setLeaderboardRows((rows) => rows.filter((r) => !r.leaving));
+        }, 1500);
+      }
+
+      return [...nextRows, ...droppedRows];
+    });
+  }
 
   useEffect(() => {
     getShareableBaseUrl().then(setShareBase);
@@ -100,7 +162,7 @@ export default function Present() {
         setReveal(msg.payload as unknown as RevealPayload);
       } else if (msg.type === "leaderboard") {
         setPhase("leaderboard");
-        setLeaderboard((msg.payload.leaderboard as LeaderboardEntry[]) ?? []);
+        applyLeaderboardUpdate((msg.payload.leaderboard as LeaderboardEntry[]) ?? []);
       } else if (msg.type === "final_results") {
         setPhase("finished");
         setFinalStandings((msg.payload.standings as LeaderboardEntry[]) ?? []);
@@ -112,6 +174,33 @@ export default function Present() {
 
     return () => ws.close();
   }, [gameId]);
+
+  // FLIP-animate leaderboard reordering: capture each row's on-screen
+  // position before this render's reorder lands, then afterwards offset any
+  // row that moved back to where it used to be and transition it into its
+  // new spot, so rank changes read as movement rather than a jump-cut.
+  useLayoutEffect(() => {
+    const newPositions = new Map<string, number>();
+    rowRefs.current.forEach((el, nickname) => {
+      newPositions.set(nickname, el.getBoundingClientRect().top);
+    });
+
+    rowRefs.current.forEach((el, nickname) => {
+      const prevTop = rowPositions.current.get(nickname);
+      const newTop = newPositions.get(nickname);
+      if (prevTop == null || newTop == null || prevTop === newTop) return;
+
+      const delta = prevTop - newTop;
+      el.style.transition = "none";
+      el.style.transform = `translateY(${delta}px)`;
+      requestAnimationFrame(() => {
+        el.style.transition = "transform 450ms ease";
+        el.style.transform = "";
+      });
+    });
+
+    rowPositions.current = newPositions;
+  }, [leaderboardRows]);
 
   async function handlePinSubmit(e: FormEvent) {
     e.preventDefault();
@@ -208,14 +297,43 @@ export default function Present() {
           {phase === "leaderboard" && (
             <>
               <h2>Leaderboard</h2>
-              <ul className="bank-list roster-list">
-                {leaderboard.map((entry, i) => (
-                  <li key={entry.nickname} style={{ borderLeft: `4px solid ${entry.color}` }}>
-                    <img className="avatar-small" src={avatarDataUri(entry.avatar_seed)} alt="" />
+              <ul className="bank-list roster-list leaderboard-list">
+                {leaderboardRows.map((row) => (
+                  <li
+                    key={row.nickname}
+                    ref={(el) => {
+                      if (el) rowRefs.current.set(row.nickname, el);
+                      else rowRefs.current.delete(row.nickname);
+                    }}
+                    className={`leaderboard-row${row.leaving ? " leaderboard-row-leaving" : ""}`}
+                    style={{ borderLeft: `4px solid ${row.color}` }}
+                  >
+                    <img className="avatar-small" src={avatarDataUri(row.avatar_seed)} alt="" />
                     <span>
-                      {i + 1}. {entry.nickname}
+                      {row.leaving ? "—" : row.rank}. {row.nickname}
+                      {row.leaving ? (
+                        <span className="rank-badge rank-down">OUT</span>
+                      ) : (
+                        row.rankStatus !== "same" && (
+                          <span
+                            key={`${row.rank}-${row.rankStatus}`}
+                            className={`rank-badge rank-${row.rankStatus}`}
+                          >
+                            {row.rankStatus === "up" && "▲"}
+                            {row.rankStatus === "down" && "▼"}
+                            {row.rankStatus === "new" && "NEW"}
+                          </span>
+                        )
+                      )}
                     </span>
-                    <span>{entry.score}</span>
+                    <span>
+                      {row.score}
+                      {row.scoreDelta ? (
+                        <span key={`score-${row.score}`} className="score-delta">
+                          +{row.scoreDelta}
+                        </span>
+                      ) : null}
+                    </span>
                   </li>
                 ))}
               </ul>
