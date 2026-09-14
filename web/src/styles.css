@@ -184,8 +184,37 @@ body {
 /* Big-screen presenter view: wider and bigger than the phone-sized forms,
    since this is meant to be read from across a room. */
 .present {
-  max-width: 900px;
+  max-width: 1300px;
   text-align: center;
+}
+
+/* Reveal/leaderboard phases sit side by side: leaderboard on the left,
+   reveal/answers on the right. Reveal-only (no leaderboard column yet)
+   still renders sanely since it's the sole flex child and grows to fill. */
+.present-columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+  text-align: left;
+}
+
+.present-column {
+  flex: 1;
+  min-width: 0;
+}
+
+.present-column h2 {
+  text-align: center;
+}
+
+.present-column-leaderboard {
+  flex: 1.2;
+}
+
+@media (max-width: 900px) {
+  .present-columns {
+    flex-direction: column;
+  }
 }
 
 .present-pin {

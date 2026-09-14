@@ -280,22 +280,13 @@ export default function Present() {
       )}
 
       {(phase === "reveal" || phase === "leaderboard") && (
-        <>
-          {reveal && question && (
-            <>
-              <h2>Correct answer: {question.options[reveal.correct_option_index]}</h2>
-              <ul className="bank-list">
-                {question.options.map((opt, i) => (
-                  <li key={i}>
-                    <span>{opt}</span>
-                    <span>{reveal.distribution[i] ?? 0}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+        // Two-column layout: leaderboard (left) alongside the reveal/answers
+        // panel (right) once the leaderboard phase lands. During a bare
+        // reveal (leaderboard not yet present) the reveal column is the only
+        // child, so it naturally fills the row via flex-grow — see .present-column-reveal.
+        <div className="present-columns">
           {phase === "leaderboard" && (
-            <>
+            <div className="present-column present-column-leaderboard">
               <h2>Leaderboard</h2>
               <ul className="bank-list roster-list leaderboard-list">
                 {leaderboardRows.map((row) => (
@@ -337,9 +328,22 @@ export default function Present() {
                   </li>
                 ))}
               </ul>
-            </>
+            </div>
           )}
-        </>
+          {reveal && question && (
+            <div className="present-column present-column-reveal">
+              <h2>Correct answer: {question.options[reveal.correct_option_index]}</h2>
+              <ul className="bank-list">
+                {question.options.map((opt, i) => (
+                  <li key={i}>
+                    <span>{opt}</span>
+                    <span>{reveal.distribution[i] ?? 0}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       )}
 
       {phase === "finished" && (
