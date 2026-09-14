@@ -12,6 +12,8 @@ into `app/ws/router.py`'s message dispatch.
 
 ## Setup
 
+**All commands below assume your working directory is `server/`** — run `cd server` from the repo root first.
+
 1. Point at your existing Postgres instance — create `.env` with at least:
    ```
    DATABASE_URL=postgresql+asyncpg://user:pass@host:5432/vichara

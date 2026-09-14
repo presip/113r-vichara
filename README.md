@@ -30,8 +30,8 @@ Not yet done:
 
 ## Running locally
 
-1. `server/`: create `.env` pointing at your Postgres instance (`DATABASE_URL`, `JWT_SECRET`, etc.), `pip install -r requirements.txt`, `uvicorn app.main:app --reload`.
-2. `web/`: `npm install`, `npm run dev` — proxies to the server on `:8000`.
+1. `cd server`, then: create `.env` pointing at your Postgres instance (`DATABASE_URL`, `JWT_SECRET`, etc.), `pip install -r requirements.txt`, `uvicorn app.main:app --reload`.
+2. `cd web`, then: `npm install`, `npm run dev` — proxies to the server on `:8000`.
 
 The very first admin account comes from `ADMIN_USERNAME`/`ADMIN_PASSWORD`/`ADMIN_EMAIL`
 in `server/.env` — everyone else self-registers as a plain player and needs an admin
