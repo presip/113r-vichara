@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: vichara-db
+    environment:
+      POSTGRES_USER: vichara
+      POSTGRES_PASSWORD: changeme
+      POSTGRES_DB: vichara
+    ports:
+      # Host 5433, not the Postgres default 5432 — something else on this
+      # machine is already bound to 5432.
+      - "5433:5432"
+    volumes:
+      - vichara-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vichara"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  vichara-db-data:
